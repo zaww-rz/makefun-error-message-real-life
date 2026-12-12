@@ -1,0 +1,31 @@
+name: Verify one-liner
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Run program
+        run: |
+          sudo mkdir -p /output
+          sudo chmod 777 /output
+          python3 main.py
+      - name: Check entry file
+        run: |
+          python3 -c "
+          data = open('/output/entry.txt').read()
+          assert data.endswith('\n'), 'entry must end with newline'
+          lines = data.split('\n')
+          assert len(lines) == 2 and lines[1] == '', 'entry must be exactly one line'
+          line = lines[0]
+          assert 1 <= len(line) <= 180, f'line length {len(line)} out of range'
+          print(f'length: {len(line)}')
+          print(f'content: {line}')
+          "
